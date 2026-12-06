@@ -1,0 +1,91 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/level_select_screen.gd" id="1_lvlselect"]
+
+[node name="LevelSelectScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lvlselect")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0509804, 0.0627451, 0.141176, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="SafeMargin/RootVBox/Header"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+text = "Back"
+
+[node name="TitleLabel" type="Label" parent="SafeMargin/RootVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "Level Select"
+horizontal_alignment = 1
+
+[node name="TierScroll" type="ScrollContainer" parent="SafeMargin/RootVBox"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="TierTabs" type="HBoxContainer" parent="SafeMargin/RootVBox/TierScroll"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GridScroll" type="ScrollContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LevelGrid" type="GridContainer" parent="SafeMargin/RootVBox/GridScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 5
+
+[node name="Pagination" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PrevPageButton" type="Button" parent="SafeMargin/RootVBox/Pagination"]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+text = "Prev"
+
+[node name="PageLabel" type="Label" parent="SafeMargin/RootVBox/Pagination"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Page 1 / 2"
+horizontal_alignment = 1
+
+[node name="NextPageButton" type="Button" parent="SafeMargin/RootVBox/Pagination"]
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+text = "Next"

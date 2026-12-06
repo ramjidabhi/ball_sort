@@ -1,0 +1,253 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/gameplay_screen.gd" id="1_gameplay"]
+
+[node name="GameplayScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gameplay")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0509804, 0.0627451, 0.141176, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TopBar" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PauseButton" type="Button" parent="SafeMargin/RootVBox/TopBar"]
+custom_minimum_size = Vector2(110, 64)
+layout_mode = 2
+text = "Pause"
+
+[node name="LevelInfoVBox" type="VBoxContainer" parent="SafeMargin/RootVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LevelLabel" type="Label" parent="SafeMargin/RootVBox/TopBar/LevelInfoVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Level 1"
+horizontal_alignment = 1
+
+[node name="TierLabel" type="Label" parent="SafeMargin/RootVBox/TopBar/LevelInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 20
+text = "Beginner"
+horizontal_alignment = 1
+
+[node name="MovesLabel" type="Label" parent="SafeMargin/RootVBox/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Moves: 0 / 10"
+
+[node name="CoinsLabel" type="Label" parent="SafeMargin/RootVBox/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "150"
+
+[node name="TutorialBanner" type="PanelContainer" parent="SafeMargin/RootVBox"]
+visible = false
+layout_mode = 2
+
+[node name="TutorialLabel" type="Label" parent="SafeMargin/RootVBox/TutorialBanner"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Tap a bottle to lift it, then tap a matching color or empty bottle to pour."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BoardArea" type="Control" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BottomBar" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="UndoButton" type="Button" parent="SafeMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Undo"
+
+[node name="RestartButton" type="Button" parent="SafeMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Restart"
+
+[node name="HintButton" type="Button" parent="SafeMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hint (3)"
+
+[node name="ExtraBottleButton" type="Button" parent="SafeMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+Bottle (2)"
+
+[node name="PourStream" type="Line2D" parent="."]
+visible = false
+width = 12.0
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="WinParticles" type="CPUParticles2D" parent="."]
+position = Vector2(540, 760)
+emitting = false
+amount = 64
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.85
+direction = Vector2(0, -1)
+spread = 160.0
+initial_velocity_min = 240.0
+initial_velocity_max = 520.0
+gravity = Vector2(0, 480)
+scale_amount_min = 6.0
+scale_amount_max = 12.0
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.08, 0.8)
+
+[node name="Center" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="PauseOverlay/Center"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="PauseOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+text = "Resume"
+
+[node name="RestartButton" type="Button" parent="PauseOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "Restart Level"
+
+[node name="SettingsButton" type="Button" parent="PauseOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "Settings"
+
+[node name="HomeButton" type="Button" parent="PauseOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "Home"
+
+[node name="WinOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.08, 0.82)
+
+[node name="Center" type="CenterContainer" parent="WinOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="WinOverlay/Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="WinOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="WinOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Level Complete!"
+horizontal_alignment = 1
+
+[node name="StarsLabel" type="Label" parent="WinOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 54
+text = "★★★"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="WinOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Moves: 6 (Target: 8)"
+horizontal_alignment = 1
+
+[node name="RewardLabel" type="Label" parent="WinOverlay/Center/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.95, 0.65, 1)
+theme_override_font_sizes/font_size = 28
+text = "+30 Coins Earned!"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="WinOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Next Level"
+
+[node name="ReplayButton" type="Button" parent="WinOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+text = "Replay"
+
+[node name="HomeButton" type="Button" parent="WinOverlay/Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+text = "Home"

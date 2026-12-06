@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/popup_overlay.gd" id="1_popup"]
+
+[node name="PopupOverlay" type="CanvasLayer"]
+script = ExtResource("1_popup")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.08, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="Dimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Dimmer/CenterContainer"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Dimmer/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Dimmer/CenterContainer/Card/VBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Dimmer/CenterContainer/Card/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "Popup Title"
+
+[node name="CloseButton" type="Button" parent="Dimmer/CenterContainer/Card/VBox/Header"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+text = "✕"
+
+[node name="BodyVBox" type="VBoxContainer" parent="Dimmer/CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ToastLabel" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 120.0
+offset_top = -170.0
+offset_right = -120.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 26
+text = "Toast"
+horizontal_alignment = 1
+vertical_alignment = 1

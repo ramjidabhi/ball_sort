@@ -1,0 +1,123 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_screen.gd" id="1_settings"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0509804, 0.0627451, 0.141176, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Header" type="HBoxContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="SafeMargin/RootVBox/Header"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+text = "Back"
+
+[node name="TitleLabel" type="Label" parent="SafeMargin/RootVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 38
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="SafeMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ItemsVBox" type="VBoxContainer" parent="SafeMargin/RootVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 24
+
+[node name="MusicRow" type="VBoxContainer" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MusicLabel" type="Label" parent="SafeMargin/RootVBox/Scroll/ItemsVBox/MusicRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="SafeMargin/RootVBox/Scroll/ItemsVBox/MusicRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+value = 75.0
+
+[node name="SfxRow" type="VBoxContainer" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxLabel" type="Label" parent="SafeMargin/RootVBox/Scroll/ItemsVBox/SfxRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Sound Effects Volume"
+
+[node name="SfxSlider" type="HSlider" parent="SafeMargin/RootVBox/Scroll/ItemsVBox/SfxRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+value = 90.0
+
+[node name="MuteToggle" type="CheckButton" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Mute All Audio"
+
+[node name="HapticsToggle" type="CheckButton" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+button_pressed = true
+text = "Haptic Feedback"
+
+[node name="ColorblindToggle" type="CheckButton" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Color-Friendly Symbols"
+
+[node name="LowEndToggle" type="CheckButton" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Low-End Graphics Mode"
+
+[node name="ReducedAnimToggle" type="CheckButton" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Reduced Animations"
+
+[node name="PrivacyButton" type="Button" parent="SafeMargin/RootVBox/Scroll/ItemsVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+text = "Privacy & Consent Information"
