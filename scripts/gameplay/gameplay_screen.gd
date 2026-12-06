@@ -45,6 +45,7 @@ var _selected_idx: int = -1
 var _is_pouring: bool = false
 var _is_paused: bool = false
 var _is_completed: bool = false
+var _pour_combo: int = 0
 
 
 func _ready() -> void:
@@ -234,7 +235,7 @@ func _layout_bottles() -> void:
 
 		for c in range(cols_in_row):
 			var bv := _active_bottles[idx]
-			bv.scale = Vector2(scale_factor, scale_factor)
+			bv.set_layout_scale(scale_factor)
 			var x := start_x + float(c) * (bw + h_gap)
 			bv.set_base_position(Vector2(x, y))
 			idx += 1
@@ -269,6 +270,7 @@ func _on_bottle_tapped(idx: int) -> void:
 
 	var check := MoveValidator.can_pour(_state, from_idx, to_idx)
 	if not check["valid"]:
+		_pour_combo = 0
 		AudioManager.play_sfx("invalid")
 		AudioManager.trigger_haptic(30)
 		_active_bottles[from_idx].play_invalid_shake()
@@ -282,27 +284,36 @@ func _execute_animated_pour(from_idx: int, to_idx: int) -> void:
 	_is_pouring = true
 	EventBus.pouring_started.emit()
 
+	var was_dst_completed := _state.bottles[to_idx].is_completed()
 	var res := MoveExecutor.execute_move(_state, from_idx, to_idx)
 	if not res["success"]:
 		_is_pouring = false
 		EventBus.pouring_finished.emit()
 		return
 
-	_undo_manager.record_move(res["from_idx"], res["to_idx"], res["color_id"], res["amount"])
+	var amount: int = res["amount"]
+	_undo_manager.record_move(res["from_idx"], res["to_idx"], res["color_id"], amount)
 	SaveManager.data["total_moves"] = int(SaveManager.data.get("total_moves", 0)) + 1
 	SaveManager.save_active_puzzle(_level_id, _state, _undo_manager.serialize())
 
-	AudioManager.play_sfx("pour")
+	var pitch := 1.0 + float(mini(4, _pour_combo)) * 0.04
+	_pour_combo += 1
+	AudioManager.play_sfx("pour", pitch)
 	AudioManager.trigger_haptic(18)
 
 	var reduced := bool(SaveManager.get_setting("reduced_animation", false))
+	var src_bv := _active_bottles[from_idx]
+	var dst_bv := _active_bottles[to_idx]
 	if not reduced:
-		var src_bv := _active_bottles[from_idx]
-		var dst_bv := _active_bottles[to_idx]
 		var dir_sign := 1.0 if dst_bv.global_position.x >= src_bv.global_position.x else -1.0
 		var tilt_tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tilt_tween.tween_property(src_bv, "rotation_degrees", dir_sign * 26.0, 0.1)
 		await tilt_tween.finished
+
+		# Prepare destination layers at 0% and source top layers at 100% for smooth drain/fill
+		dst_bv.set_bottle_data(to_idx, _state.bottles[to_idx])
+		dst_bv.set_pour_fill_state(amount, 0.0)
+		src_bv.set_pour_fill_state(amount, 1.0)
 
 		pour_stream.default_color = GameConfig.get_liquid_color(res["color_id"])
 		var p0 := src_bv.get_rim_global_position()
@@ -315,16 +326,26 @@ func _execute_animated_pour(from_idx: int, to_idx: int) -> void:
 			arc.append(inv * inv * p0 + 2.0 * inv * u * p1 + u * u * p2)
 		pour_stream.points = arc
 		pour_stream.visible = true
-		await get_tree().create_timer(0.18).timeout
+
+		var flow_tween := create_tween()
+		flow_tween.tween_method(func(t: float):
+			src_bv.set_pour_fill_state(amount, 1.0 - t)
+			dst_bv.set_pour_fill_state(amount, t)
+		, 0.0, 1.0, 0.22)
+		await flow_tween.finished
 		pour_stream.visible = false
 
 		var untilt_tween := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 		untilt_tween.tween_property(src_bv, "rotation_degrees", 0.0, 0.1)
 		await untilt_tween.finished
 
-	_active_bottles[from_idx].set_bottle_data(from_idx, _state.bottles[from_idx])
-	_active_bottles[to_idx].set_bottle_data(to_idx, _state.bottles[to_idx])
+	src_bv.set_bottle_data(from_idx, _state.bottles[from_idx])
+	dst_bv.set_bottle_data(to_idx, _state.bottles[to_idx])
 	_update_hud()
+
+	if not was_dst_completed and _state.bottles[to_idx].is_completed() and not _state.is_won():
+		AudioManager.play_sfx("reward", 1.25)
+		dst_bv.play_complete_pop()
 
 	_is_pouring = false
 	EventBus.pouring_finished.emit()

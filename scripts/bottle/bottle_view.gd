@@ -22,10 +22,14 @@ var colorblind_mode: bool = false
 var low_end_graphics: bool = false
 
 var _base_position: Vector2 = Vector2.ZERO
+var _layout_scale: float = 1.0
 var _wave_phase: float = 0.0
 var _wave_accum: float = 0.0
 var _active_tween: Tween
 var _reduced_animation: bool = false
+var _animated_top_count: int = 0
+var _animated_top_ratio: float = 1.0
+var preview_mode: bool = false
 
 
 func _ready() -> void:
@@ -37,14 +41,15 @@ func _ready() -> void:
 	colorblind_mode = bool(SaveManager.get_setting("colorblind_mode", false))
 	low_end_graphics = bool(SaveManager.get_setting("low_end_graphics", false))
 	_reduced_animation = bool(SaveManager.get_setting("reduced_animation", false))
-	skin_shape = GameConfig.BOTTLE_SKINS.get(
-		str(SaveManager.data.get("selected_skin", "classic_vial")),
-		GameConfig.BOTTLE_SKINS["classic_vial"]
-	)["shape"]
-	EventBus.colorblind_mode_changed.connect(func(v): colorblind_mode = v; queue_redraw())
-	EventBus.low_end_graphics_changed.connect(func(v): low_end_graphics = v; _update_processing(); queue_redraw())
-	EventBus.reduced_animation_changed.connect(func(v): _reduced_animation = v; _update_processing(); queue_redraw())
-	EventBus.bottle_skin_changed.connect(_on_skin_changed)
+	if not preview_mode:
+		skin_shape = GameConfig.BOTTLE_SKINS.get(
+			str(SaveManager.data.get("selected_skin", "classic_vial")),
+			GameConfig.BOTTLE_SKINS["classic_vial"]
+		)["shape"]
+		EventBus.colorblind_mode_changed.connect(func(v): colorblind_mode = v; queue_redraw())
+		EventBus.low_end_graphics_changed.connect(func(v): low_end_graphics = v; _update_processing(); queue_redraw())
+		EventBus.reduced_animation_changed.connect(func(v): _reduced_animation = v; _update_processing(); queue_redraw())
+		EventBus.bottle_skin_changed.connect(_on_skin_changed)
 	_update_processing()
 
 
@@ -76,8 +81,31 @@ func set_bottle_data(index: int, data: BottleData) -> void:
 	capacity = data.capacity
 	layers = data.layers.duplicate()
 	is_completed = data.is_completed()
+	_animated_top_count = 0
+	_animated_top_ratio = 1.0
 	_update_processing()
 	queue_redraw()
+
+
+func set_layout_scale(s: float) -> void:
+	_layout_scale = s
+	scale = Vector2(s, s)
+
+
+## Configures the top `count` layers to render at `ratio` (0.0..1.0) for smooth drain/fill tweening.
+func set_pour_fill_state(count: int, ratio: float) -> void:
+	_animated_top_count = maxi(0, count)
+	_animated_top_ratio = clampf(ratio, 0.0, 1.0)
+	queue_redraw()
+
+
+## Plays a snappy scale pop when a bottle is newly completed.
+func play_complete_pop() -> void:
+	if _reduced_animation:
+		return
+	var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(self, "scale", Vector2(_layout_scale * 1.1, _layout_scale * 1.1), 0.12)
+	tw.tween_property(self, "scale", Vector2(_layout_scale, _layout_scale), 0.14)
 
 
 func set_base_position(pos: Vector2) -> void:
@@ -148,26 +176,36 @@ func _draw() -> void:
 	var usable_h := h - LIQUID_TOP_PAD - LIQUID_BOTTOM_PAD
 	var layer_h := usable_h / float(maxi(1, capacity))
 	var liquid_w := w - LIQUID_PADDING_X * 2.0
+	var static_count := layers.size() - mini(_animated_top_count, layers.size())
 
 	for i in range(layers.size()):
 		var cid := layers[i]
 		var base_col := GameConfig.get_liquid_color(cid)
 		var hi_col := GameConfig.get_liquid_highlight(cid)
 		var y_bottom := h - LIQUID_BOTTOM_PAD - float(i) * layer_h
-		var y_top := y_bottom - layer_h
-		if i == 0:
+		var draw_h := layer_h
+		if i >= static_count:
+			# Collapse/expand the animated top group smoothly from its base
+			var group_idx := i - static_count
+			var base_group_y := h - LIQUID_BOTTOM_PAD - float(static_count) * layer_h
+			draw_h = layer_h * _animated_top_ratio
+			y_bottom = base_group_y - float(group_idx) * draw_h
+			if draw_h <= 0.5:
+				continue
+		var y_top := y_bottom - draw_h
+		if i == 0 and draw_h >= 10.0:
 			# Inset bottom corners slightly so liquid sits cleanly inside curved glass base
-			var top_rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, layer_h - 8.0)
+			var top_rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, draw_h - 8.0)
 			draw_rect(top_rect, base_col, true)
 			var bot_rect := Rect2(LIQUID_PADDING_X + 7.0, y_bottom - 9.0, liquid_w - 14.0, 9.0)
 			draw_rect(bot_rect, base_col, true)
 			draw_circle(Vector2(LIQUID_PADDING_X + 8.0, y_bottom - 8.0), 8.0, base_col)
 			draw_circle(Vector2(LIQUID_PADDING_X + liquid_w - 8.0, y_bottom - 8.0), 8.0, base_col)
 		else:
-			var rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, layer_h + 1.0)
+			var rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, draw_h + 1.0)
 			draw_rect(rect, base_col, true)
 
-		# Subtle top meniscus on the uppermost layer
+		# Subtle top meniscus on the uppermost visible layer
 		if i == layers.size() - 1:
 			var wave_offset := 0.0 if low_end_graphics else sin(_wave_phase + float(bottle_index)) * 2.0
 			draw_line(
@@ -179,13 +217,14 @@ func _draw() -> void:
 			)
 
 		# Specular vertical liquid highlight
-		draw_rect(Rect2(LIQUID_PADDING_X + 6, y_top + 2, 7, layer_h - 4), Color(1, 1, 1, 0.16), true)
+		if draw_h > 6.0:
+			draw_rect(Rect2(LIQUID_PADDING_X + 6, y_top + 2, 7, draw_h - 4), Color(1, 1, 1, 0.16), true)
 
 		# Accessibility symbol for colorblind mode
-		if colorblind_mode:
+		if colorblind_mode and draw_h >= 14.0:
 			var sym := GameConfig.get_liquid_symbol(cid)
 			var font := ThemeDB.fallback_font
-			var text_pos := Vector2(w * 0.5 - 8.0, y_top + layer_h * 0.65)
+			var text_pos := Vector2(w * 0.5 - 8.0, y_top + draw_h * 0.65)
 			draw_string(font, text_pos, sym, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.92))
 
 	# 4. Glass outline & skin-specific silhouette accents

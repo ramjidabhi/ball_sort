@@ -1,6 +1,8 @@
 extends Control
 ## Shop, Theme Selection, Bottle Skin Selection, Power-up Exchange, and Remove Ads screen.
 
+const BOTTLE_SCENE := preload("res://scenes/gameplay/bottle_view.tscn")
+
 @onready var bg_rect: TextureRect = $Background
 @onready var safe_margin: MarginContainer = $SafeMargin
 @onready var back_btn: Button = $SafeMargin/RootVBox/Header/BackButton
@@ -71,12 +73,13 @@ func _rebuild() -> void:
 		var btn_text := "Selected" if is_selected else ("Select" if unlocked else "%d Coins" % int(info["cost"]))
 		var btn_col := Color("#1ED778") if is_selected else (Color("#2E86FF") if unlocked else Color("#FFB82E"))
 		var tid := str(theme_id)
+		var swatch := _make_theme_swatch(info)
 		_add_action_row(info["name"], btn_text, btn_col, func():
 			if EconomyManager.unlock_or_select_theme(tid):
 				AudioManager.play_sfx("reward" if not unlocked else "click")
 			else:
 				EventBus.toast_requested.emit("Need %d Coins!" % int(info["cost"]))
-		)
+		, swatch)
 
 	_add_section_title("Bottle Skins")
 	var selected_skin := str(SaveManager.data.get("selected_skin", "classic_vial"))
@@ -87,12 +90,13 @@ func _rebuild() -> void:
 		var btn_text := "Selected" if is_selected else ("Select" if unlocked else "%d Coins" % int(info["cost"]))
 		var btn_col := Color("#1ED778") if is_selected else (Color("#2E86FF") if unlocked else Color("#FFB82E"))
 		var sid := str(skin_id)
+		var preview := _make_skin_preview(str(info["shape"]))
 		_add_action_row(info["name"], btn_text, btn_col, func():
 			if EconomyManager.unlock_or_select_skin(sid):
 				AudioManager.play_sfx("reward" if not unlocked else "click")
 			else:
 				EventBus.toast_requested.emit("Need %d Coins!" % int(info["cost"]))
-		)
+		, preview)
 
 	_add_section_title("Ad-Free Experience")
 	_add_action_row(
@@ -112,12 +116,14 @@ func _add_section_title(text: String) -> void:
 	items_vbox.add_child(lbl)
 
 
-func _add_action_row(title: String, button_text: String, btn_color: Color, callback: Callable) -> void:
+func _add_action_row(title: String, button_text: String, btn_color: Color, callback: Callable, preview_ctrl: Control = null) -> void:
 	var t := UIThemeHelper.get_active_theme()
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(t["card_bg"], 16, Color(1, 1, 1, 0.1), 1))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 16)
+	if preview_ctrl != null:
+		hb.add_child(preview_ctrl)
 	var lbl := Label.new()
 	lbl.text = title
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -131,3 +137,30 @@ func _add_action_row(title: String, button_text: String, btn_color: Color, callb
 	hb.add_child(btn)
 	panel.add_child(hb)
 	items_vbox.add_child(panel)
+
+
+func _make_theme_swatch(info: Dictionary) -> Control:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(64, 64)
+	frame.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(info["top_color"], 12, info["accent"], 2))
+	var tex_rect := TextureRect.new()
+	tex_rect.custom_minimum_size = Vector2(48, 48)
+	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	UIThemeHelper.apply_theme_background(tex_rect, info)
+	frame.add_child(tex_rect)
+	return frame
+
+
+func _make_skin_preview(shape_name: String) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(56, 86)
+	var bv: BottleView = BOTTLE_SCENE.instantiate()
+	bv.preview_mode = true
+	bv.skin_shape = shape_name
+	bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bv.scale = Vector2(0.32, 0.32)
+	bv.position = Vector2(8, 0)
+	holder.add_child(bv)
+	bv.set_bottle_data(0, BottleData.new(4, PackedInt32Array([0, 1, 5])))
+	return holder
