@@ -3,10 +3,11 @@ extends Control
 
 const LEVELS_PER_PAGE := 50
 
-@onready var bg_rect: ColorRect = $Background
+@onready var bg_rect: TextureRect = $Background
 @onready var safe_margin: MarginContainer = $SafeMargin
 @onready var back_btn: Button = $SafeMargin/RootVBox/Header/BackButton
 @onready var title_label: Label = $SafeMargin/RootVBox/Header/TitleLabel
+@onready var current_btn: Button = $SafeMargin/RootVBox/Header/CurrentButton
 @onready var tier_tabs: HBoxContainer = $SafeMargin/RootVBox/TierScroll/TierTabs
 @onready var level_grid: GridContainer = $SafeMargin/RootVBox/GridScroll/LevelGrid
 @onready var prev_page_btn: Button = $SafeMargin/RootVBox/Pagination/PrevPageButton
@@ -20,14 +21,19 @@ var _page_idx: int = 0
 func _ready() -> void:
 	UIThemeHelper.apply_safe_area(safe_margin, 24)
 	var t := UIThemeHelper.get_active_theme()
-	bg_rect.color = t["top_color"]
+	UIThemeHelper.apply_theme_background(bg_rect, t)
 	UIThemeHelper.style_button(back_btn, t["card_bg"], Color.WHITE, 14, 24)
+	UIThemeHelper.style_button(current_btn, t["accent"], Color("#071222"), 14, 22)
 	UIThemeHelper.style_button(prev_page_btn, t["card_bg"], Color.WHITE, 14, 24)
 	UIThemeHelper.style_button(next_page_btn, t["card_bg"], Color.WHITE, 14, 24)
 
 	back_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		SceneManager.go_to("home", false)
+	)
+	current_btn.pressed.connect(func():
+		AudioManager.play_sfx("click")
+		_select_tier_for_current_level()
 	)
 	prev_page_btn.pressed.connect(func():
 		if _page_idx > 0:

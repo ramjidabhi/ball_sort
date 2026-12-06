@@ -25,6 +25,13 @@ func _ready() -> void:
 		print("[TestAllLevels] failures: %d" % f3.size())
 		all_failures.append_array(f3)
 
+	if "--with-bench" in args:
+		var bench_script := load("res://tests/integration/test_performance_benchmark.gd")
+		var bench_test = bench_script.new()
+		var f4: Array[String] = bench_test.run_all()
+		print("[TestPerformanceBenchmark] failures: %d" % f4.size())
+		all_failures.append_array(f4)
+
 	if all_failures.is_empty():
 		print("ALL TESTS PASSED!")
 		get_tree().quit(0)

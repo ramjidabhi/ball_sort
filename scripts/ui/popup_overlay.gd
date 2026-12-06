@@ -13,6 +13,8 @@ func _ready() -> void:
 	layer = 50
 	dimmer.visible = false
 	toast_label.visible = false
+	var toast_sb := UIThemeHelper.make_panel_style(Color(0.06, 0.09, 0.2, 0.94), 22, Color(0.36, 0.88, 0.9, 0.6), 2)
+	toast_label.add_theme_stylebox_override("normal", toast_sb)
 	close_btn.pressed.connect(hide_popup)
 	EventBus.popup_requested.connect(_on_popup_requested)
 	EventBus.toast_requested.connect(show_toast)

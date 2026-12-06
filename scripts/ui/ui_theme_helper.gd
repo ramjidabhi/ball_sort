@@ -1,6 +1,30 @@
 class_name UIThemeHelper
 extends RefCounted
-## Shared UI styling, safe-area inset handling, and responsive button/panel builders.
+## Shared UI styling, safe-area inset handling, cached gradient backgrounds, and responsive builders.
+
+static var _gradient_cache: Dictionary = {}
+
+
+## Applies a cached vertical GradientTexture2D onto a Background TextureRect (or tints a ColorRect fallback).
+static func apply_theme_background(bg_node: CanvasItem, theme_data: Dictionary) -> void:
+	if bg_node == null:
+		return
+	var theme_id := str(theme_data.get("id", "midnight_aurora"))
+	if bg_node is TextureRect:
+		if not _gradient_cache.has(theme_id):
+			var grad := Gradient.new()
+			grad.colors = PackedColorArray([theme_data["top_color"], theme_data["bottom_color"]])
+			grad.offsets = PackedFloat32Array([0.0, 1.0])
+			var tex := GradientTexture2D.new()
+			tex.gradient = grad
+			tex.fill_from = Vector2(0.5, 0.0)
+			tex.fill_to = Vector2(0.5, 1.0)
+			tex.width = 16
+			tex.height = 256
+			_gradient_cache[theme_id] = tex
+		bg_node.texture = _gradient_cache[theme_id]
+	elif bg_node is ColorRect:
+		bg_node.color = theme_data["top_color"]
 
 
 ## Applies Android/notch safe area margins to a root MarginContainer.

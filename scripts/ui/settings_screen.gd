@@ -1,7 +1,7 @@
 extends Control
 ## Settings screen for audio, haptics, accessibility, low-end graphics, and privacy.
 
-@onready var bg_rect: ColorRect = $Background
+@onready var bg_rect: TextureRect = $Background
 @onready var safe_margin: MarginContainer = $SafeMargin
 @onready var back_btn: Button = $SafeMargin/RootVBox/Header/BackButton
 @onready var music_slider: HSlider = $SafeMargin/RootVBox/Scroll/ItemsVBox/MusicRow/MusicSlider
@@ -17,7 +17,7 @@ extends Control
 func _ready() -> void:
 	UIThemeHelper.apply_safe_area(safe_margin, 28)
 	var t := UIThemeHelper.get_active_theme()
-	bg_rect.color = t["top_color"]
+	UIThemeHelper.apply_theme_background(bg_rect, t)
 	UIThemeHelper.style_button(back_btn, t["card_bg"], Color.WHITE, 14, 24)
 	UIThemeHelper.style_button(privacy_btn, t["card_bg"], Color.WHITE, 16, 24)
 

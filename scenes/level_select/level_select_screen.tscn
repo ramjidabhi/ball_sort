@@ -11,14 +11,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lvlselect")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0509804, 0.0627451, 0.141176, 1)
+expand_mode = 1
+stretch_mode = 0
 
 [node name="SafeMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -47,6 +48,11 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Level Select"
 horizontal_alignment = 1
+
+[node name="CurrentButton" type="Button" parent="SafeMargin/RootVBox/Header"]
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+text = "My Level"
 
 [node name="TierScroll" type="ScrollContainer" parent="SafeMargin/RootVBox"]
 custom_minimum_size = Vector2(0, 76)

@@ -23,30 +23,42 @@ var low_end_graphics: bool = false
 
 var _base_position: Vector2 = Vector2.ZERO
 var _wave_phase: float = 0.0
+var _wave_accum: float = 0.0
 var _active_tween: Tween
-var _pour_fill_progress: float = 1.0
+var _reduced_animation: bool = false
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	custom_minimum_size = Vector2(BASE_WIDTH, BASE_HEIGHT)
 	size = custom_minimum_size
 	pivot_offset = Vector2(BASE_WIDTH * 0.5, BASE_HEIGHT * 0.5)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	colorblind_mode = bool(SaveManager.get_setting("colorblind_mode", false))
 	low_end_graphics = bool(SaveManager.get_setting("low_end_graphics", false))
+	_reduced_animation = bool(SaveManager.get_setting("reduced_animation", false))
 	skin_shape = GameConfig.BOTTLE_SKINS.get(
 		str(SaveManager.data.get("selected_skin", "classic_vial")),
 		GameConfig.BOTTLE_SKINS["classic_vial"]
 	)["shape"]
 	EventBus.colorblind_mode_changed.connect(func(v): colorblind_mode = v; queue_redraw())
-	EventBus.low_end_graphics_changed.connect(func(v): low_end_graphics = v; queue_redraw())
+	EventBus.low_end_graphics_changed.connect(func(v): low_end_graphics = v; _update_processing(); queue_redraw())
+	EventBus.reduced_animation_changed.connect(func(v): _reduced_animation = v; _update_processing(); queue_redraw())
 	EventBus.bottle_skin_changed.connect(_on_skin_changed)
+	_update_processing()
 
 
 func _process(delta: float) -> void:
-	if not low_end_graphics and not layers.is_empty():
-		_wave_phase += delta * 3.4
+	_wave_phase += delta * 3.4
+	_wave_accum += delta
+	if _wave_accum >= 0.042:
+		_wave_accum = 0.0
 		queue_redraw()
+
+
+func _update_processing() -> void:
+	var should_animate := not low_end_graphics and not _reduced_animation and not layers.is_empty() and not is_completed
+	set_process(should_animate)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -64,6 +76,7 @@ func set_bottle_data(index: int, data: BottleData) -> void:
 	capacity = data.capacity
 	layers = data.layers.duplicate()
 	is_completed = data.is_completed()
+	_update_processing()
 	queue_redraw()
 
 
@@ -142,8 +155,17 @@ func _draw() -> void:
 		var hi_col := GameConfig.get_liquid_highlight(cid)
 		var y_bottom := h - LIQUID_BOTTOM_PAD - float(i) * layer_h
 		var y_top := y_bottom - layer_h
-		var rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, layer_h + 1.0)
-		draw_rect(rect, base_col, true)
+		if i == 0:
+			# Inset bottom corners slightly so liquid sits cleanly inside curved glass base
+			var top_rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, layer_h - 8.0)
+			draw_rect(top_rect, base_col, true)
+			var bot_rect := Rect2(LIQUID_PADDING_X + 7.0, y_bottom - 9.0, liquid_w - 14.0, 9.0)
+			draw_rect(bot_rect, base_col, true)
+			draw_circle(Vector2(LIQUID_PADDING_X + 8.0, y_bottom - 8.0), 8.0, base_col)
+			draw_circle(Vector2(LIQUID_PADDING_X + liquid_w - 8.0, y_bottom - 8.0), 8.0, base_col)
+		else:
+			var rect := Rect2(LIQUID_PADDING_X, y_top, liquid_w, layer_h + 1.0)
+			draw_rect(rect, base_col, true)
 
 		# Subtle top meniscus on the uppermost layer
 		if i == layers.size() - 1:

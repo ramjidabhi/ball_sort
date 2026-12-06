@@ -3,13 +3,14 @@ extends Control
 
 const BOTTLE_SCENE := preload("res://scenes/gameplay/bottle_view.tscn")
 
-@onready var bg_rect: ColorRect = $Background
+@onready var bg_rect: TextureRect = $Background
 @onready var safe_margin: MarginContainer = $SafeMargin
 @onready var pause_btn: Button = $SafeMargin/RootVBox/TopBar/PauseButton
 @onready var level_label: Label = $SafeMargin/RootVBox/TopBar/LevelInfoVBox/LevelLabel
 @onready var tier_label: Label = $SafeMargin/RootVBox/TopBar/LevelInfoVBox/TierLabel
 @onready var moves_label: Label = $SafeMargin/RootVBox/TopBar/MovesLabel
 @onready var coins_label: Label = $SafeMargin/RootVBox/TopBar/CoinsLabel
+@onready var mute_btn: Button = $SafeMargin/RootVBox/TopBar/MuteButton
 @onready var tutorial_banner: PanelContainer = $SafeMargin/RootVBox/TutorialBanner
 @onready var tutorial_label: Label = $SafeMargin/RootVBox/TutorialBanner/TutorialLabel
 @onready var board_area: Control = $SafeMargin/RootVBox/BoardArea
@@ -62,8 +63,10 @@ func _ready() -> void:
 
 func _apply_theme() -> void:
 	var t := UIThemeHelper.get_active_theme()
-	bg_rect.color = t["top_color"]
+	UIThemeHelper.apply_theme_background(bg_rect, t)
 	UIThemeHelper.style_button(pause_btn, t["card_bg"], Color.WHITE, 14, 24)
+	UIThemeHelper.style_button(mute_btn, t["card_bg"], Color.WHITE, 14, 20)
+	tutorial_banner.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(Color(0.1, 0.16, 0.34, 0.88), 16, t["accent"], 1))
 	UIThemeHelper.style_button(undo_btn, t["card_bg"], Color.WHITE, 16, 22)
 	UIThemeHelper.style_button(restart_btn, t["card_bg"], Color.WHITE, 16, 22)
 	UIThemeHelper.style_button(hint_btn, Color("#2E86FF"), Color.WHITE, 16, 22)
@@ -85,6 +88,13 @@ func _wire_ui() -> void:
 	pause_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_set_paused(true)
+	)
+	mute_btn.pressed.connect(func():
+		var now_muted := not bool(SaveManager.get_setting("muted", false))
+		SaveManager.set_setting("muted", now_muted)
+		_update_hud()
+		if not now_muted:
+			AudioManager.play_sfx("click")
 	)
 	undo_btn.pressed.connect(_on_undo_pressed)
 	restart_btn.pressed.connect(_on_restart_pressed)
@@ -289,14 +299,28 @@ func _execute_animated_pour(from_idx: int, to_idx: int) -> void:
 	if not reduced:
 		var src_bv := _active_bottles[from_idx]
 		var dst_bv := _active_bottles[to_idx]
+		var dir_sign := 1.0 if dst_bv.global_position.x >= src_bv.global_position.x else -1.0
+		var tilt_tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tilt_tween.tween_property(src_bv, "rotation_degrees", dir_sign * 26.0, 0.1)
+		await tilt_tween.finished
+
 		pour_stream.default_color = GameConfig.get_liquid_color(res["color_id"])
-		pour_stream.points = PackedVector2Array([
-			src_bv.get_rim_global_position(),
-			dst_bv.get_rim_global_position() + Vector2(0, 12),
-		])
+		var p0 := src_bv.get_rim_global_position()
+		var p2 := dst_bv.get_rim_global_position() + Vector2(0, 14)
+		var p1 := (p0 + p2) * 0.5 + Vector2(0, -48.0)
+		var arc := PackedVector2Array()
+		for k in range(11):
+			var u := float(k) / 10.0
+			var inv := 1.0 - u
+			arc.append(inv * inv * p0 + 2.0 * inv * u * p1 + u * u * p2)
+		pour_stream.points = arc
 		pour_stream.visible = true
-		await get_tree().create_timer(0.22).timeout
+		await get_tree().create_timer(0.18).timeout
 		pour_stream.visible = false
+
+		var untilt_tween := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+		untilt_tween.tween_property(src_bv, "rotation_degrees", 0.0, 0.1)
+		await untilt_tween.finished
 
 	_active_bottles[from_idx].set_bottle_data(from_idx, _state.bottles[from_idx])
 	_active_bottles[to_idx].set_bottle_data(to_idx, _state.bottles[to_idx])
@@ -434,5 +458,8 @@ func _update_hud() -> void:
 	moves_label.text = "Moves: %d / %d" % [moves, target]
 	coins_label.text = "%d Coins" % EconomyManager.get_coins()
 	undo_btn.disabled = not _undo_manager.can_undo()
-	hint_btn.text = "Hint (%d)" % EconomyManager.get_hints()
-	extra_btn.text = "+Bottle (%d)" % EconomyManager.get_extra_bottles()
+	var hints_owned := EconomyManager.get_hints()
+	hint_btn.text = ("Hint (%d)" % hints_owned) if hints_owned > 0 else ("Hint (%dc)" % int(GameConfig.ECONOMY["hint_cost"]))
+	var extra_owned := EconomyManager.get_extra_bottles()
+	extra_btn.text = ("+Bottle (%d)" % extra_owned) if extra_owned > 0 else ("+Bottle (%dc)" % int(GameConfig.ECONOMY["extra_bottle_cost"]))
+	mute_btn.text = "Muted" if bool(SaveManager.get_setting("muted", false)) else "Sound"

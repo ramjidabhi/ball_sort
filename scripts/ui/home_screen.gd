@@ -1,7 +1,7 @@
 extends Control
 ## Main Home screen with Continue Game, Level Select, Daily Rewards, Shop, Settings, Statistics, Remove Ads, and Privacy.
 
-@onready var bg_rect: ColorRect = $Background
+@onready var bg_rect: TextureRect = $Background
 @onready var safe_margin: MarginContainer = $SafeMargin
 @onready var coins_label: Label = $SafeMargin/RootVBox/TopBar/CoinsBadge/CoinsLabel
 @onready var streak_label: Label = $SafeMargin/RootVBox/TopBar/StreakLabel
@@ -29,7 +29,7 @@ func _ready() -> void:
 
 func _apply_theme() -> void:
 	var t := UIThemeHelper.get_active_theme()
-	bg_rect.color = t["top_color"]
+	UIThemeHelper.apply_theme_background(bg_rect, t)
 	UIThemeHelper.style_button(continue_btn, t["accent"], Color("#071222"), 22, 34)
 	UIThemeHelper.style_button(levels_btn, t["card_bg"], Color.WHITE, 18, 26)
 	UIThemeHelper.style_button(daily_btn, t["card_bg"], Color.WHITE, 18, 26)
