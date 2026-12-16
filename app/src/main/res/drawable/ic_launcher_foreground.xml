@@ -1,0 +1,116 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left Glass Tube (3 Emerald balls + 1 Coral ball on top) -->
+    <path
+        android:fillColor="#16FFFFFF"
+        android:pathData="M27,36 L47,36 L47,73 C47,78.5 42.5,83 37,83 C31.5,83 27,78.5 27,73 Z" />
+
+    <!-- Left Tube Ball 1 (Bottom Emerald) -->
+    <path android:pathData="M37,74m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="34.5" android:centerY="71.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFB8FFD6" android:offset="0.0" />
+                <item android:color="#FF1ED778" android:offset="0.45" />
+                <item android:color="#FF0C7A42" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+    <!-- Left Tube Ball 2 (Middle Emerald) -->
+    <path android:pathData="M37,59m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="34.5" android:centerY="56.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFB8FFD6" android:offset="0.0" />
+                <item android:color="#FF1ED778" android:offset="0.45" />
+                <item android:color="#FF0C7A42" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+    <!-- Left Tube Ball 3 (Top-mid Emerald) -->
+    <path android:pathData="M37,44m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="34.5" android:centerY="41.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFB8FFD6" android:offset="0.0" />
+                <item android:color="#FF1ED778" android:offset="0.45" />
+                <item android:color="#FF0C7A42" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Left Glass Tube Rim & Outline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M25,36 L27,36 L27,73 C27,78.5 31.5,83 37,83 C42.5,83 47,78.5 47,73 L47,36 L49,36"
+        android:strokeColor="#D6E6FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+
+    <!-- Right Glass Tube (3 Coral-Red balls, almost solved!) -->
+    <path
+        android:fillColor="#16FFFFFF"
+        android:pathData="M61,36 L81,36 L81,73 C81,78.5 76.5,83 71,83 C65.5,83 61,78.5 61,73 Z" />
+
+    <!-- Right Tube Ball 1 (Bottom Coral) -->
+    <path android:pathData="M71,74m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="68.5" android:centerY="71.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFFFC2CC" android:offset="0.0" />
+                <item android:color="#FFFF3D5A" android:offset="0.45" />
+                <item android:color="#FF9E1128" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+    <!-- Right Tube Ball 2 (Middle Coral) -->
+    <path android:pathData="M71,59m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="68.5" android:centerY="56.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFFFC2CC" android:offset="0.0" />
+                <item android:color="#FFFF3D5A" android:offset="0.45" />
+                <item android:color="#FF9E1128" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+    <!-- Right Tube Ball 3 (Upper Coral) -->
+    <path android:pathData="M71,44m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="68.5" android:centerY="41.5" android:gradientRadius="10" android:type="radial">
+                <item android:color="#FFFFC2CC" android:offset="0.0" />
+                <item android:color="#FFFF3D5A" android:offset="0.45" />
+                <item android:color="#FF9E1128" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right Glass Tube Rim & Outline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M59,36 L61,36 L61,73 C61,78.5 65.5,83 71,83 C76.5,83 81,78.5 81,73 L81,36 L83,36"
+        android:strokeColor="#FFF5CC1B"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+
+    <!-- Motion Arc & Mid-Drop Coral Ball (Zeigarnik "Almost Solved" Hook) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M37,33 Q54,18 68,26"
+        android:strokeColor="#88FF6B84"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+    <path android:pathData="M71,27m-7.4,0a7.4,7.4 0,1 1,14.8 0a7.4,7.4 0,1 1,-14.8 0">
+        <aapt:attr name="android:fillColor">
+            <radialGradient android:centerX="68.4" android:centerY="24.4" android:gradientRadius="10.5" android:type="radial">
+                <item android:color="#FFFFD1D9" android:offset="0.0" />
+                <item android:color="#FFFF3D5A" android:offset="0.45" />
+                <item android:color="#FF9E1128" android:offset="1.0" />
+            </radialGradient>
+        </aapt:attr>
+    </path>
+    <!-- Glossy Specular Highlight on Mid-Drop Ball -->
+    <path
+        android:fillColor="#CCFFFFFF"
+        android:pathData="M68.2,24.2m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+</vector>

@@ -1,32 +1,16 @@
-# Godot 4+ specific ignores
-.godot/
-.nomedia
+# Android / Gradle ignores
+.gradle/
+.kotlin/
+.idea/
+local.properties
+app/build/
+build/
 
-# Imported translations (automatically generated from CSV files)
-*.translation
-
-# Mono-specific ignores
-.mono/
-data_*/
-mono_crash.*.json
-
-# Export & build artifacts
-builds/
-*.apk
-*.aab
-*.keystore
+# Signing & Secrets
 *.jks
-export_credentials.cfg
+*.keystore
+keystore.properties
 
-# OS & IDE
+# OS
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Python cache
-__pycache__/
-*.pyc
